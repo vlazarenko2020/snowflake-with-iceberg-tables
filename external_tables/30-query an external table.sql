@@ -1,0 +1,29 @@
+-- 1. Raw rows: every row is a single VALUE column (a JSON-like object)
+SELECT VALUE FROM EXTARNAL_TABLES_DB.BRONZE.DAILY_SALE_EXT LIMIT 10;
+
+
+
+-- 2. Typed columns: pull fields out of VALUE and cast them
+SELECT
+    VALUE:SALE_ID::NUMBER              AS SALE_ID,
+    VALUE:SALE_DATE::DATE              AS SALE_DATE,
+    VALUE:STORE_ID::STRING             AS STORE_ID,
+    VALUE:REGION::STRING               AS REGION,
+    VALUE:CATEGORY::STRING             AS CATEGORY,
+    VALUE:QUANTITY::NUMBER             AS QUANTITY,
+    VALUE:UNIT_PRICE::NUMBER(10,2)     AS UNIT_PRICE,
+    VALUE:TOTAL_AMOUNT::NUMBER(12,2)   AS TOTAL_AMOUNT,
+    METADATA$FILENAME                  AS FILE_NAME      -- path of the file the row came from
+FROM EXTARNAL_TABLES_DB.BRONZE.DAILY_SALE_EXT
+LIMIT 100;
+
+
+
+
+-- 3. Aggregations work like on a normal table
+SELECT VALUE:REGION::STRING AS REGION,
+       COUNT(*) AS SALES,
+       SUM(VALUE:TOTAL_AMOUNT::NUMBER(12,2)) AS REVENUE
+FROM EXTARNAL_TABLES_DB.BRONZE.DAILY_SALE_EXT
+GROUP BY REGION
+ORDER BY REVENUE DESC;
